@@ -31,6 +31,7 @@ function writeIndex(items: unknown[]) {
 
 function urls(id: string) {
   return {
+    layout: `/sd-scenes/${id}/layout.json`,
     sketch: `/sd-scenes/${id}/sketch.svg`,
     photo: `/sd-scenes/${id}/photo.png`,
     source: `/sd-scenes/${id}/source.jpg`,
@@ -44,6 +45,7 @@ function sceneRecord(id: string, concept: string, extra: Record<string, unknown>
     id,
     concept,
     sketch: fs.existsSync(path.join(dir, "sketch.svg")) ? links.sketch : null,
+    layout: fs.existsSync(path.join(dir, "layout.json")) ? links.layout : null,
     photo: fs.existsSync(path.join(dir, "photo.png")) ? links.photo : null,
     source: fs.existsSync(path.join(dir, "source.jpg")) ? links.source : null,
     ...extra,
@@ -78,8 +80,10 @@ function saveScene({
   image,
   source,
   overlay,
+  layout,
 }: {
   concept: string;
+  layout?: unknown;
   svg?: string;
   image?: string;
   source?: string;
@@ -89,6 +93,7 @@ function saveScene({
   const dir = path.join(scenesDir, id);
   fs.mkdirSync(dir, { recursive: true });
   if (svg) fs.writeFileSync(path.join(dir, overlay ? "overlay.svg" : "sketch.svg"), svg);
+  if (layout && typeof layout === "object") fs.writeFileSync(path.join(dir, "layout.json"), JSON.stringify({ concept, ...layout }, null, 2));
   if (image && !String(image).startsWith("/")) writeBase64(path.join(dir, "photo.png"), image);
   if (source && !String(source).startsWith("/")) writeBase64(path.join(dir, "source.jpg"), source);
   const record = sceneRecord(id, concept, { updated: Date.now() });
@@ -217,6 +222,7 @@ export async function handleSketch(action: string, method: string, payload: Reco
       svg: payload.svg as string | undefined,
       image: payload.image as string | undefined,
       source: payload.source as string | undefined,
+      layout: payload.layout,
     });
   }
 
@@ -273,6 +279,7 @@ export async function handleSketch(action: string, method: string, payload: Reco
     const overlay = String(payload.overlay || "").replace(/^data:[^;]+;base64,/, "");
     const pose = String(payload.pose || "");
     const layout = String(payload.layout || "");
+    const slide = Boolean(payload.slide);
     const scene = String(payload.prompt || concept || "a sketched scene");
     const parts = overlay
       ? [
@@ -280,7 +287,7 @@ export async function handleSketch(action: string, method: string, payload: Reco
           { inline_data: { mime_type: mime, data: image } },
           { inline_data: { mime_type: String(payload.overlayMime || "image/png"), data: overlay } },
         ]
-      : [{ text: bananaPrompt(scene, pose, layout) }, { inline_data: { mime_type: mime, data: image } }];
+      : [{ text: bananaPrompt(scene, pose, layout, slide) }, { inline_data: { mime_type: mime, data: image } }];
     const result = await geminiGenerate(cfg.gemini, cfg.imageModel, parts, ["TEXT", "IMAGE"]);
     const photo = extractImage(result);
     saveScene({
@@ -322,10 +329,23 @@ function sketchPrompt(concept: string, keep: string[] = []) {
   ].join("\n");
 }
 
-function bananaPrompt(concept: string, pose = "", layout = "") {
+function slidePrompt(concept: string, layout: string) {
+  return [
+    `Design one finished, good-looking presentation slide. Topic: ${concept}.`,
+    "The attached image is only a wireframe. Each white rounded card is a content area; its small caps label says what kind it is (title, text, image, outline, flowchart, chart, table) and the written text on the card says what it must contain. Grey skeleton shapes only hint at the kind of content.",
+    layout,
+    "Any box may contain coloured spheres: each sphere is an element (a phone, a dog, a cup…) to show inside that box, with its label as the name, placed where the sphere is within the box (an arrow, if present, is the way it faces). Render those elements as real objects, icons, or illustrations that fit the box type, never as spheres. Fill every box with real, legible content of that kind, exactly where the box is and about its size. Keep a consistent, clean slide style. Do not draw the wireframe cards, shadows, dot grid, skeleton shapes or labels.",
+    "Return only the slide image.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function bananaPrompt(concept: string, pose = "", layout = "", slide = false) {
+  if (slide) return slidePrompt(concept, layout);
   return [
     `Take a natural handheld photograph of this scene: ${concept}.`,
-    "The attached drawing is only a blocking sketch. Thin green cubes show each subject's place and 3D orientation. Cubes are not objects — never draw cubes, boxes, arrows, numbers, captions, or watermarks.",
+    "The attached image is only a blocking diagram. Each coloured sphere marks where one subject stands, its label gives the subject's name, and a black arrow, only on spheres where the user set a direction, points the way that subject faces (a ring with a dot means facing the camera, a ring with a cross means facing away). A sphere without an arrow has no required facing. Replace every sphere with the real subject named on its label, facing the arrow's direction where there is one. Never draw spheres, arrows, labels, or any text in the photograph.",
     layout,
     pose,
     "Keep those places and facings, then shoot it like a real photo: believable lighting, depth, ground, and atmosphere. Real animals and objects, not clipart or a diagram.",
@@ -352,7 +372,7 @@ function overlayPrompt(concept: string, keep: string[] = []) {
 
 function bananaEditPrompt(edit: string, pose = "", layout = "") {
   return [
-    "Image 1 is the original photograph. Image 2 is a blocking overlay with thin green cubes for place and 3D pose. Cubes are not objects — never draw cubes, numbers, or labels.",
+    "Image 1 is the original photograph. Image 2 is that photograph with a blocking diagram on top: each coloured sphere marks where a subject goes and its label names the subject. A black arrow, only where the user set a direction, points the way that subject faces (a ring with a dot means facing the camera, a ring with a cross means facing away); no arrow means no required facing. Never draw spheres, arrows, labels, or text in the result.",
     `Apply this edit as a natural photograph: ${edit || "Follow the overlay."}`,
     layout,
     pose,

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Fast preview</title>
-    <link rel="stylesheet" href="/sd/style.css?v=embed3" />
+    <link rel="stylesheet" href="/sd/style.css?v=view5" />
   </head>
   <body class="embed">
     <div id="phone">
@@ -22,9 +22,11 @@
                 </button>
               </header>
               <div id="photo">
-                <img id="photo-under" alt="" hidden />
-                <div id="stage" class="stage">
-                  <p id="empty">Choose a photo, or start empty.</p>
+                <div id="canvas-plane">
+                  <img id="photo-under" alt="" hidden />
+                  <div id="stage" class="stage">
+                    <p id="empty">Choose a photo, or start empty.</p>
+                  </div>
                 </div>
                 <div id="gizmo" hidden>
                   <div class="gizmo-box">
@@ -44,6 +46,12 @@
                     </div>
                   </div>
                 </div>
+                <div id="box-compose" hidden>
+                  <button id="box-mic" type="button" aria-label="Speak into this box" title="Speak">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>
+                  </button>
+                </div>
+                <textarea id="box-type" rows="1" maxlength="280" autocomplete="off" aria-label="Type into the selected box"></textarea>
                 <img id="photo-out" alt="Nano Banana photograph" hidden />
                 <div id="edit-bar" hidden>
                   <button type="button" id="undo" disabled>Undo</button>
@@ -61,6 +69,9 @@
                   </div>
                   <div class="lib-grid" id="lib-grid"></div>
                 </div>
+                <div id="layouts" hidden>
+                  <div class="layouts-scroll" id="layouts-scroll" role="listbox" aria-label="Slide layouts"></div>
+                </div>
               </div>
               <div id="open-panel">
                 <div id="picker" class="browse">
@@ -71,14 +82,22 @@
                   <div class="thumbs" id="thumbs"></div>
                 </div>
                 <div id="work" class="browse">
-                  <div class="prompt-wrap">
+                  <!-- Extra prompt UI removed — one #desc box only. Hidden #prompt kept for Banana/concept JS. -->
+                  <div class="prompt-wrap" hidden>
                     <div id="prompt-mark" class="prompt-mark" aria-hidden="true"></div>
                     <textarea id="prompt" rows="2" maxlength="280" placeholder="Type dog, cat, bird…"></textarea>
                   </div>
                   <div class="feature">
-                    <button id="lib-toggle" type="button">Symbols</button>
-                    <button id="sketch" type="button">Sketch</button>
-                    <button id="banana" type="button" disabled>Nano Banana</button>
+                    <!-- <button id="layouts-toggle" type="button">Layouts</button> -->
+                    <!-- <button id="lib-toggle" type="button">Symbols</button> -->
+                    <!-- <button id="sketch" type="button">Sketch</button> -->
+                    <button id="banana" type="button" disabled>Generate with AI</button>
+                  </div>
+                  <div class="compose">
+                    <input id="desc" type="text" maxlength="280" autocomplete="off" placeholder="Describe what to generate…" />
+                    <button id="mic" type="button" aria-label="Microphone" title="Speak">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -88,6 +107,6 @@
         </div>
       </div>
     </div>
-    <script type="module" src="/sd/main.js?v=symbols27"></script>
+    <script type="module" src="/sd/main.js?v=view6"></script>
   </body>
 </html>

@@ -70,9 +70,21 @@ export const SYMBOLS = {
   arrowDown: item("arrowDown", "Arrow down", "下箭头", ["downarrow"], `<g style="${S.solid}"><path d="M28 8 V36 H20 L32 56 L44 36 H36 V8 Z"/></g>`, "shape"),
   arrowBoth: item("arrowBoth", "Double arrow", "双箭头", ["doublearrow", "leftright"], `<g style="${S.solid}"><path d="M8 32 L20 20 V28 H44 V20 L56 32 L44 44 V36 H20 V44 Z"/></g>`, "shape"),
   callout: item("callout", "Callout", "标注", ["callout", "calloutbox", "标注"], `<g style="${S.shape}"><rect x="8" y="10" width="48" height="28" rx="4"/><path d="M20 38 L16 52 L30 38"/></g>`, "shape"),
+  // Layout boxes: typed (title, text, image, flowchart…) or tapped in the tray, then described and saved as a layout.
+  "slide-title": item("slide-title", "Title", "标题", ["title", "titles", "heading", "headline", "标题"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M14 22 H50" style="stroke-width:4.5"/><path d="M14 34 H38 M14 42 H30"/></g>`, "layout"),
+  "slide-text": item("slide-text", "Text", "文字", ["text", "texts", "paragraph", "paragraphs", "文字", "文本"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M14 20 H50 M14 28 H50 M14 36 H50 M14 44 H34"/></g>`, "layout"),
+  "slide-image": item("slide-image", "Image", "图片", ["image", "images", "picture", "pictures", "图片"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><circle cx="20" cy="24" r="4"/><path d="M8 50 L24 34 L34 44 L42 36 L56 50"/></g>`, "layout"),
+  "slide-outline": item("slide-outline", "Outline", "大纲", ["outline", "outlines", "agenda", "bullets", "大纲"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><circle cx="15" cy="21" r="1.8" fill="#141414"/><path d="M22 21 H50"/><circle cx="15" cy="32" r="1.8" fill="#141414"/><path d="M22 32 H46"/><circle cx="15" cy="43" r="1.8" fill="#141414"/><path d="M22 43 H48"/></g>`, "layout"),
+  "slide-flow": item("slide-flow", "Flowchart", "流程图", ["flowchart", "flowcharts", "流程图"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><rect x="11" y="26" width="12" height="10" rx="2"/><rect x="42" y="16" width="12" height="10" rx="2"/><rect x="42" y="38" width="12" height="10" rx="2"/><path d="M23 31 H32 L40 21 M32 31 L40 43"/></g>`, "layout"),
+  "slide-chart": item("slide-chart", "Chart", "图表", ["chart", "charts", "graph", "graphs", "图表"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M16 46 V34 M26 46 V26 M36 46 V38 M46 46 V20"/></g>`, "layout"),
+  "slide-table": item("slide-table", "Table", "表格", ["spreadsheet", "spreadsheets", "datatable", "表格"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M6 24 H58 M6 38 H58 M24 10 V54 M41 10 V54"/></g>`, "layout"),
 };
 
+// "table" already means the furniture symbol, so the table box is typed as "spreadsheet".
+SYMBOLS["slide-table"].word = "spreadsheet";
+
 export const CATEGORIES = [
+  { id: "slide", en: "Slide", zh: "幻灯片", ids: ["slide-title", "slide-text", "slide-image", "slide-outline", "slide-flow", "slide-chart", "slide-table"] },
   { id: "animals", en: "Animals", zh: "动物", ids: ["dog", "cat", "bird", "fish", "horse", "rabbit", "butterfly"] },
   { id: "people", en: "People", zh: "人物", ids: ["person", "man", "woman", "child"] },
   { id: "saved", en: "Saved", zh: "已保存", ids: [] },
@@ -352,7 +364,9 @@ export function leftoverPrompt(text) {
   for (const { id } of matched) {
     if (isRejected(id)) continue;
     for (const alias of SYMBOLS[id].aliases.sort((a, b) => b.length - a.length)) {
-      next = next.replace(new RegExp(alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = /[\u4e00-\u9fff]/.test(alias) ? escaped : `(?<![a-z0-9])${escaped}(?![a-z0-9])`;
+      next = next.replace(new RegExp(pattern, "gi"), " ");
     }
   }
   return next.replace(/\s+/g, " ").trim();
