@@ -1,5 +1,18 @@
 import { fitImage, readDataUrl } from "./shrink";
 
+/** Keep additive edits local so “add a scarf” does not rewrite the whole bag/scene. */
+export function localizeEditPrompt(prompt: string) {
+  const text = prompt.trim();
+  if (!text) return text;
+  return [
+    text,
+    "Make only this change.",
+    "Do not redesign, recolor, or replace nearby objects.",
+    "Keep every unmodified area looking the same as the input photo.",
+    "Return the full photograph.",
+  ].join(" ");
+}
+
 export async function callEditor(editor: string, prompt: string, source: string, mask?: string) {
   const { mime, image } = await encodeImage(source, true);
   const region = mask ? await encodeImage(editor === "gpt_image_2" ? await openAIMask(mask) : mask) : null;
@@ -8,7 +21,7 @@ export async function callEditor(editor: string, prompt: string, source: string,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       editor,
-      prompt,
+      prompt: localizeEditPrompt(prompt),
       image,
       mime,
       mask: region?.image,

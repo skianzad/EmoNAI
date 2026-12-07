@@ -1,0 +1,44 @@
+{
+  "concept": "a title a text  a chart a tabl",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "title",
+      "label": "Title",
+      "description": "adsasdasd",
+      "left": 5,
+      "top": 3.9,
+      "width": 90,
+      "height": 12.1,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "chart",
+      "label": "Chart",
+      "description": "",
+      "left": 4.5,
+      "top": 17.8,
+      "width": 56,
+      "height": 74,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "text",
+      "label": "Text",
+      "description": "wdasda",
+      "left": 64.1,
+      "top": 18.1,
+      "width": 31,
+      "height": 74,
+      "elements": []
+    }
+  ]
+}

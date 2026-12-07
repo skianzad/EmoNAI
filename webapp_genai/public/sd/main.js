@@ -1,4 +1,4 @@
-import { SYMBOLS, CATEGORIES, matchPrompt, leftoverPrompt, highlightPrompt, addCustomSymbol, loadCustomSymbols, symbolSlug, unknownWords, rejectSymbol, clearRejected, isRejected, syncRejected } from "./symbols.js?v=layout2";
+import { SYMBOLS, CATEGORIES, matchPrompt, leftoverPrompt, highlightPrompt, addCustomSymbol, loadCustomSymbols, symbolSlug, unknownWords, rejectSymbol, clearRejected, isRejected, syncRejected } from "./symbols.js?v=wire1";
 
 const screen = document.querySelector(".screen");
 const sheet = document.getElementById("sheet");
@@ -40,8 +40,25 @@ const micBtn = document.getElementById("mic");
 let speechRec = null;
 let micListening = false;
 
-const PHOTO_W = 390;
-const PHOTO_H = 520;
+const DESKTOP = document.body.classList.contains("desktop");
+// Desktop canvases: a 16:9 presentation slide, or a phone / tablet app wireframe artboard.
+const FORMATS = {
+  slide: { w: 960, h: 540, en: "Slide 16:9", zh: "幻灯片 16:9", top: 0 },
+  phone: { w: 390, h: 844, en: "Phone app", zh: "手机应用", top: 44 },
+  tablet: { w: 820, h: 1180, en: "Tablet app", zh: "平板应用", top: 24 },
+};
+function initialFormat() {
+  if (!DESKTOP) return "";
+  const asked = new URLSearchParams(location.search).get("format");
+  if (FORMATS[asked]) return asked;
+  const saved = localStorage.getItem("sd-format");
+  return FORMATS[saved] ? saved : "slide";
+}
+let format = initialFormat();
+let PHOTO_W = format ? FORMATS[format].w : 390;
+let PHOTO_H = format ? FORMATS[format].h : 520;
+// Box labels are drawn this many canvas units per screen pixel so they stay readable on large canvases.
+let chromeK = 1;
 const HIT_PAD = 8;
 const HIT_MIN = 22;
 const VIEW_ZOOM_MIN = 0.4;
@@ -70,14 +87,46 @@ let activeLayout = "";
 function fit() {
   if (document.body.classList.contains("embed")) {
     screen.style.setProperty("--s", "1");
+    layoutArtboard();
     return;
   }
   const box = screen.getBoundingClientRect();
   const scale = Math.min(box.width / 390, box.height / 844);
   screen.style.setProperty("--s", String(scale || 1));
 }
+
+// Centre the artboard in the canvas area to the right of the layouts rail.
+function layoutArtboard() {
+  if (!DESKTOP || !photoEl) return;
+  const rail = layoutsEl && !layoutsEl.hidden ? layoutsEl.offsetWidth : 0;
+  const bezel = format === "slide" ? 0 : 14;
+  const areaW = photoEl.clientWidth - rail;
+  const areaH = photoEl.clientHeight;
+  const scale = Math.max(0.05, Math.min((areaW - 72 - bezel * 2) / PHOTO_W, (areaH - 76 - bezel * 2) / PHOTO_H));
+  const aw = PHOTO_W * scale;
+  const ah = PHOTO_H * scale;
+  photoEl.dataset.format = format;
+  photoEl.style.setProperty("--aw", `${aw}px`);
+  photoEl.style.setProperty("--ah", `${ah}px`);
+  photoEl.style.setProperty("--ax", `${rail + (areaW - aw) / 2}px`);
+  photoEl.style.setProperty("--ay", `${(areaH - ah) / 2 + 8}px`);
+  const nextK = Math.round(Math.min(2.4, Math.max(1, PHOTO_W / aw)) * 20) / 20;
+  if (nextK !== chromeK) {
+    chromeK = nextK;
+    redrawBoxes();
+  }
+  if (selected && !gizmo.hidden) layoutGizmo(selected);
+}
+
+function boxScale() {
+  const w = PHOTO_W / 390;
+  const h = Math.min(1.25, Math.max(1, Math.min(PHOTO_W, PHOTO_H) / 390));
+  return { w, h };
+}
+
 fit();
 new ResizeObserver(fit).observe(screen);
+if (DESKTOP && photoEl) new ResizeObserver(layoutArtboard).observe(photoEl);
 
 function emptyNode() {
   return stage.querySelector("#empty");
@@ -132,7 +181,16 @@ const COPY = {
 
 let uiLang = localStorage.getItem("lang") === "en" ? "en" : "zh";
 function copy() {
+  if (DESKTOP) return { ...COPY[uiLang], work: uiLang === "zh" ? "快速创作" : "Rapid Creation" };
   return COPY[uiLang];
+}
+
+function emptyHint() {
+  if (!DESKTOP) return copy().emptyBeat;
+  if (format === "slide") {
+    return uiLang === "zh" ? "从左侧选择版式，或输入：标题、文字、图片、图表…" : "Pick a slide layout on the left, or type title, text, image, chart…";
+  }
+  return uiLang === "zh" ? "从左侧选择线框模板，或输入：导航栏、按钮、输入框、列表、卡片…" : "Pick a wireframe template, or type navbar, button, input, list, card, tabbar…";
 }
 
 function applyLang(next) {
@@ -152,10 +210,70 @@ function applyLang(next) {
   if (empty) {
     if (sheet.dataset.mode === "open") empty.textContent = text.emptyOpen;
     else if (sourcePhoto && !svgMarkup) empty.textContent = text.emptyNext;
-    else if (!svgMarkup) empty.textContent = text.emptyBeat;
+    else if (!svgMarkup) empty.textContent = emptyHint();
   }
   if (sheet.dataset.mode === "open") barTitle.textContent = text.pick;
   else barTitle.textContent = text.work;
+  renderFormatSwitch();
+  renderLayouts();
+}
+
+const FORMAT_ICONS = {
+  slide: `<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1.5" width="20" height="12" rx="1.5"/><path d="M8 15h6"/></svg>`,
+  phone: `<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="0.8" width="8" height="14.4" rx="2"/><path d="M10 2.8h2"/></svg>`,
+  tablet: `<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4.5" y="0.8" width="13" height="14.4" rx="2"/><circle cx="11" cy="12.6" r="0.6" fill="currentColor"/></svg>`,
+};
+
+function renderFormatSwitch() {
+  if (!DESKTOP) return;
+  const el = document.getElementById("format-switch");
+  if (el) {
+    el.innerHTML = Object.entries(FORMATS)
+      .map(
+        ([id, item]) =>
+          `<button type="button" class="format-btn${id === format ? " on" : ""}" data-format="${id}" role="tab" aria-selected="${id === format}">${FORMAT_ICONS[id]}<span>${item[uiLang]}</span></button>`
+      )
+      .join("");
+  }
+  const title = document.getElementById("layouts-title");
+  if (title) title.textContent = format === "slide" ? (uiLang === "zh" ? "幻灯片版式" : "Slide layouts") : uiLang === "zh" ? "线框模板" : "Wireframe templates";
+  stage.dataset.label = `${FORMATS[format][uiLang]} · ${PHOTO_W}×${PHOTO_H}`;
+  layoutsEl?.style.setProperty("--ar", `${PHOTO_W} / ${PHOTO_H}`);
+  if (layoutsEl) layoutsEl.dataset.format = format;
+}
+
+function setFormat(id) {
+  if (!DESKTOP || !FORMATS[id] || id === format) return;
+  const svg = stage.querySelector("svg");
+  if (svg && objectGroups(svg).length) {
+    const ask = uiLang === "zh" ? "切换画布格式会清空当前画布，继续吗？" : "Switching the canvas format clears this canvas. Continue?";
+    if (!window.confirm(ask)) return;
+  }
+  format = id;
+  localStorage.setItem("sd-format", id);
+  PHOTO_W = FORMATS[id].w;
+  PHOTO_H = FORMATS[id].h;
+  activeLayout = "";
+  openBlank();
+  renderFormatSwitch();
+  renderLayouts();
+  layoutArtboard();
+}
+
+// Saved scenes keep their own canvas size; match the artboard to it.
+function syncFormatToSvg(node) {
+  if (!DESKTOP || !node) return;
+  const vb = node.viewBox?.baseVal;
+  if (!vb?.width || !vb?.height) return;
+  if (vb.width === PHOTO_W && vb.height === PHOTO_H) return;
+  PHOTO_W = vb.width;
+  PHOTO_H = vb.height;
+  const match = Object.entries(FORMATS).find(([, item]) => item.w === vb.width && item.h === vb.height);
+  const ratio = vb.width / vb.height;
+  format = match ? match[0] : ratio > 1.2 ? "slide" : ratio < 0.55 ? "phone" : "tablet";
+  renderFormatSwitch();
+  renderLayouts();
+  layoutArtboard();
 }
 
 function setView(view) {
@@ -167,7 +285,7 @@ function setView(view) {
     editBar.hidden = true;
     hideResult();
     selected = null;
-    setLayoutsOpen(false);
+    setLayoutsOpen(DESKTOP);
     setLibOpen(false);
   } else {
     barTitle.textContent = copy().work;
@@ -580,6 +698,7 @@ function applySketch(svg, { reset = false, art = false } = {}) {
   if (empty) empty.hidden = true;
   stage.innerHTML = svgMarkup;
   const node = stage.querySelector("svg");
+  syncFormatToSvg(node);
   if (!art) markerize(node);
   if (mode === "edit") {
     node?.querySelectorAll("rect").forEach((rect) => {
@@ -946,14 +1065,14 @@ function nextSlot(svg) {
       return { x: 0, y: 0 };
     }
   });
-  const cols = [80, 195, 310];
-  const rows = [130, 270, 410];
+  const cols = [0.205, 0.5, 0.795].map((f) => Math.round(f * PHOTO_W));
+  const rows = [0.25, 0.52, 0.79].map((f) => Math.round(f * PHOTO_H));
   for (const y of rows) {
     for (const x of cols) {
       if (!taken.some((point) => Math.hypot(point.x - x, point.y - y) < 70)) return { x, y };
     }
   }
-  return { x: 90 + (taken.length % 3) * 100, y: 140 + Math.floor(taken.length / 3) * 70 };
+  return { x: cols[0] + 10 + (taken.length % 3) * (PHOTO_W / 4), y: rows[0] + 10 + Math.floor(taken.length / 3) * 70 };
 }
 
 const MARKER_SCALE = 0.9;
@@ -989,6 +1108,12 @@ const BOX_COLORS = {
   "slide-flow": "#7c3aed",
   "slide-chart": "#e11d48",
   "slide-table": "#0891b2",
+  "ui-nav": "#64748b",
+  "ui-tabbar": "#64748b",
+  "ui-button": "#2563eb",
+  "ui-input": "#64748b",
+  "ui-list": "#64748b",
+  "ui-card": "#0ea5e9",
 };
 
 const UI_FONT = 'font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"';
@@ -1071,6 +1196,70 @@ function boxSkeleton(id, color, x, y, w, h, faint) {
   return faint ? `<g opacity="0.55">${out}</g>` : out;
 }
 
+// Grey-box app components (nav bar, tab bar, button…) drawn in pixel space.
+function uiMarkup(id, W, H, color, desc) {
+  const bar = (x, y, w, h, fill = "#e2e8f0") => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${h}" rx="${h / 2}" fill="${fill}"/>`;
+  const label = (x, y, text, size, fill, anchor = "start", weight = 600) =>
+    `<text x="${x}" y="${y}" ${UI_FONT} font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${escapeXml(text)}</text>`;
+  const stroke = `fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+  const cy = H / 2;
+  let out = "";
+  if (id === "ui-nav") {
+    out += `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/><line x1="0" y1="${H - 0.5}" x2="${W}" y2="${H - 0.5}" stroke="#e2e8f0"/>`;
+    out += `<path d="M24 ${cy - 7} L17 ${cy} L24 ${cy + 7}" ${stroke}/>`;
+    if (desc) out += label(W / 2, cy + 5, wrapText(desc, Math.floor(W / 9), 1)[0], 15, "#0f172a", "middle");
+    else out += bar(W / 2 - Math.min(64, W * 0.18), cy - 5, Math.min(128, W * 0.36), 10, "#cbd5e1");
+    for (let i = 0; i < 3; i += 1) out += `<circle cx="${W - 30 + i * 6}" cy="${cy}" r="1.9" fill="#94a3b8"/>`;
+  } else if (id === "ui-tabbar") {
+    out += `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/><line x1="0" y1="0.5" x2="${W}" y2="0.5" stroke="#e2e8f0"/>`;
+    const n = W > 600 ? 5 : 4;
+    const icon = Math.min(11, H * 0.2);
+    for (let i = 0; i < n; i += 1) {
+      const x = (W / n) * (i + 0.5);
+      const on = i === 0;
+      out += `<rect x="${x - icon}" y="${H * 0.36 - icon}" width="${icon * 2}" height="${icon * 2}" rx="${icon * 0.55}" fill="${on ? color : "none"}" fill-opacity="${on ? 0.9 : 0}" stroke="${on ? color : "#94a3b8"}" stroke-width="1.6"/>`;
+      out += bar(x - 12, H * 0.36 + icon + 6, 24, 4, on ? "#93c5fd" : "#e2e8f0");
+    }
+  } else if (id === "ui-button") {
+    const r = Math.min(H / 2, 12);
+    out += `<rect x="0" y="0" width="${W}" height="${H}" rx="${r}" fill="${color}"/>`;
+    if (desc) out += label(W / 2, cy + 5, wrapText(desc, Math.floor(W / 8.5), 1)[0], 14, "#ffffff", "middle");
+    else out += bar(W / 2 - Math.min(44, W * 0.2), cy - 4, Math.min(88, W * 0.4), 8, "rgba(255,255,255,0.75)");
+  } else if (id === "ui-input") {
+    out += `<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="${Math.min(12, H / 2)}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+    out += `<circle cx="20" cy="${cy - 1.5}" r="5.5" ${stroke}/><path d="M24 ${cy + 2.5} L28 ${cy + 6.5}" ${stroke}/>`;
+    if (desc) out += label(38, cy + 5, wrapText(desc, Math.floor((W - 50) / 7.5), 1)[0], 13, "#64748b", "start", 500);
+    else out += bar(38, cy - 3, Math.min(160, W * 0.45), 6, "#dbe2ea");
+  } else if (id === "ui-list") {
+    const rows = Math.max(1, Math.min(8, Math.floor(H / 56)));
+    const rh = H / rows;
+    const r = Math.min(15, rh * 0.28);
+    for (let i = 0; i < rows; i += 1) {
+      const y = i * rh;
+      const my = y + rh / 2;
+      out += `<circle cx="${14 + r}" cy="${my}" r="${r}" fill="#e2e8f0"/>`;
+      out += bar(28 + r * 2, my - 9, (W - 70) * (i % 2 ? 0.46 : 0.6), 7, "#cbd5e1") + bar(28 + r * 2, my + 4, (W - 70) * 0.38, 5);
+      out += `<path d="M${W - 18} ${my - 5} L${W - 13} ${my} L${W - 18} ${my + 5}" ${stroke}/>`;
+      if (i < rows - 1) out += `<line x1="${28 + r * 2}" y1="${y + rh}" x2="${W}" y2="${y + rh}" stroke="#eef1f5"/>`;
+    }
+  } else if (id === "ui-card") {
+    const ih = H * 0.58;
+    out += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="#ffffff" stroke="#d5dbe5"/>`;
+    out += `<path d="M0.5 12.5 Q0.5 0.5 12.5 0.5 H${W - 12.5} Q${W - 0.5} 0.5 ${W - 0.5} 12.5 V${ih} H0.5 Z" fill="${color}" opacity="0.1"/>`;
+    out += `<polygon points="${W * 0.08},${ih} ${W * 0.36},${ih * 0.42} ${W * 0.6},${ih}" fill="${color}" opacity="0.22"/>`;
+    out += `<polygon points="${W * 0.42},${ih} ${W * 0.7},${ih * 0.28} ${W * 0.94},${ih}" fill="${color}" opacity="0.34"/>`;
+    const ty = ih + Math.max(10, (H - ih) * 0.2);
+    if (desc) {
+      wrapText(desc, Math.floor((W - 28) / 7.4), Math.max(1, Math.floor((H - ty - 8) / 17))).forEach((line, i) => {
+        out += label(14, ty + 11 + i * 17, line, 13, "#1e293b", "start", 500);
+      });
+    } else {
+      out += bar(14, ty, W * 0.62, 8, "#cbd5e1") + bar(14, ty + 16, W * 0.42, 6);
+    }
+  }
+  return out;
+}
+
 // A layout box (title, text, image, flowchart…) drawn as a clean card in pixel space.
 function boxMarkup(group) {
   const { sx, sy } = scaleXY(group);
@@ -1078,11 +1267,14 @@ function boxMarkup(group) {
   const color = BOX_COLORS[id] || "#475569";
   const name = markerName(group);
   const desc = descParts(group.getAttribute("data-desc") || "").text;
-  const W = 100 * sx;
-  const H = 100 * sy;
+  const W = (100 * sx) / chromeK;
+  const H = (100 * sy) / chromeK;
+  if (id.startsWith("ui-") && (!desc || id !== "ui-list")) {
+    return `<g transform="scale(${chromeK / sx} ${chromeK / sy})">${uiMarkup(id, W, H, color, desc)}</g>`;
+  }
   const pad = 14;
   const head = H >= 58 ? 34 : 0;
-  let out = `<g transform="scale(${1 / sx} ${1 / sy})">`;
+  let out = `<g transform="scale(${chromeK / sx} ${chromeK / sy})">`;
   out += `<rect x="0" y="4" width="${W}" height="${H}" rx="11" fill="#0f172a" opacity="0.045"/>`;
   out += `<rect x="0" y="2" width="${W}" height="${H}" rx="11" fill="#0f172a" opacity="0.06"/>`;
   out += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="10.5" fill="#ffffff" fill-opacity="0.97" stroke="#cfd6e0" stroke-width="1"/>`;
@@ -1123,9 +1315,9 @@ function growBoxForText(group) {
   if (!group?.dataset.box) return;
   const { sx, sy } = scaleXY(group);
   const desc = descParts(group.getAttribute("data-desc") || "").text;
-  const textRows = desc ? Math.min(8, Math.ceil((desc.length * 6.7) / Math.max(40, 100 * sx - 28))) : 0;
+  const textRows = desc ? Math.min(8, Math.ceil((desc.length * 6.7) / Math.max(40, (100 * sx) / chromeK - 28))) : 0;
   const kids = boxKids(group).length;
-  const needH = 46 + textRows * 17 + (kids ? 104 : 0);
+  const needH = (46 + textRows * 17) * chromeK + (kids ? 104 : 0);
   if (sy * 100 < needH) {
     group.dataset.sy = String(needH / 100);
     applyXform(group);
@@ -1343,7 +1535,14 @@ const BOX_SIZES = {
   "slide-flow": [3.4, 1.1],
   "slide-chart": [2.1, 1.3],
   "slide-table": [3.4, 1.1],
+  "ui-nav": [3.9, 0.56],
+  "ui-tabbar": [3.9, 0.7],
+  "ui-button": [3.4, 0.5],
+  "ui-input": [3.4, 0.48],
+  "ui-list": [3.6, 2.2],
+  "ui-card": [3.4, 1.9],
 };
+const EDGE_BOXES = new Set(["ui-nav", "ui-tabbar"]);
 
 // Preset PowerPoint layouts. Rects are percent of the canvas (x, y, w, h).
 const LAYOUT_SWATCH = {
@@ -1354,11 +1553,19 @@ const LAYOUT_SWATCH = {
   "slide-flow": "#a855f7",
   "slide-chart": "#ef4444",
   "slide-table": "#06b6d4",
+  "ui-nav": "#cbd5e1",
+  "ui-tabbar": "#cbd5e1",
+  "ui-button": "#3b82f6",
+  "ui-input": "#e2e8f0",
+  "ui-list": "#94a3b8",
+  "ui-card": "#7dd3fc",
 };
 
 const SLIDE_LAYOUTS = [
   {
     id: "1",
+    en: "Text + image",
+    zh: "图文",
     boxes: [
       { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
       { id: "slide-text", x: 5, y: 18, w: 43, h: 48 },
@@ -1368,6 +1575,8 @@ const SLIDE_LAYOUTS = [
   },
   {
     id: "2",
+    en: "Image focus",
+    zh: "大图",
     boxes: [
       { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
       { id: "slide-image", x: 5, y: 18, w: 56, h: 74 },
@@ -1376,6 +1585,8 @@ const SLIDE_LAYOUTS = [
   },
   {
     id: "3",
+    en: "Stacked",
+    zh: "上下",
     boxes: [
       { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
       { id: "slide-text", x: 5, y: 18, w: 90, h: 36 },
@@ -1384,6 +1595,8 @@ const SLIDE_LAYOUTS = [
   },
   {
     id: "4",
+    en: "Chart",
+    zh: "图表",
     boxes: [
       { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
       { id: "slide-chart", x: 5, y: 18, w: 56, h: 74 },
@@ -1392,23 +1605,191 @@ const SLIDE_LAYOUTS = [
   },
   {
     id: "5",
+    en: "Text only",
+    zh: "纯文字",
     boxes: [
       { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
       { id: "slide-text", x: 5, y: 18, w: 90, h: 74 },
     ],
   },
+  {
+    id: "6",
+    en: "Title slide",
+    zh: "封面",
+    boxes: [
+      { id: "slide-title", x: 12, y: 30, w: 76, h: 20 },
+      { id: "slide-text", x: 22, y: 55, w: 56, h: 14 },
+    ],
+  },
+  {
+    id: "7",
+    en: "Process",
+    zh: "流程",
+    boxes: [
+      { id: "slide-title", x: 5, y: 4, w: 90, h: 12 },
+      { id: "slide-flow", x: 5, y: 22, w: 90, h: 34 },
+      { id: "slide-outline", x: 5, y: 60, w: 90, h: 32 },
+    ],
+  },
 ];
 
-function nextBoxSlot(svg, w, h) {
+const PHONE_LAYOUTS = [
+  {
+    id: "p1",
+    en: "Feed",
+    zh: "信息流",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 5, w: 100, h: 7 },
+      { id: "ui-input", x: 5, y: 13.5, w: 90, h: 5.5 },
+      { id: "ui-card", x: 5, y: 21, w: 90, h: 30 },
+      { id: "ui-list", x: 5, y: 53, w: 90, h: 36 },
+      { id: "ui-tabbar", x: 0, y: 91, w: 100, h: 9 },
+    ],
+  },
+  {
+    id: "p2",
+    en: "Detail",
+    zh: "详情",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 5, w: 100, h: 7 },
+      { id: "slide-image", x: 0, y: 12, w: 100, h: 33 },
+      { id: "slide-title", x: 6, y: 47, w: 88, h: 9 },
+      { id: "slide-text", x: 6, y: 58, w: 88, h: 21 },
+      { id: "ui-button", x: 6, y: 83, w: 88, h: 6.5 },
+    ],
+  },
+  {
+    id: "p3",
+    en: "Sign in",
+    zh: "登录",
+    boxes: [
+      { id: "slide-title", x: 8, y: 15, w: 84, h: 10 },
+      { id: "ui-input", x: 8, y: 33, w: 84, h: 6.5 },
+      { id: "ui-input", x: 8, y: 42, w: 84, h: 6.5 },
+      { id: "ui-button", x: 8, y: 53, w: 84, h: 6.5 },
+      { id: "slide-text", x: 8, y: 65, w: 84, h: 10 },
+    ],
+  },
+  {
+    id: "p4",
+    en: "Dashboard",
+    zh: "仪表盘",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 5, w: 100, h: 7 },
+      { id: "slide-chart", x: 5, y: 14, w: 90, h: 26 },
+      { id: "ui-card", x: 5, y: 42, w: 43.5, h: 21 },
+      { id: "ui-card", x: 51.5, y: 42, w: 43.5, h: 21 },
+      { id: "ui-list", x: 5, y: 65, w: 90, h: 24 },
+      { id: "ui-tabbar", x: 0, y: 91, w: 100, h: 9 },
+    ],
+  },
+  {
+    id: "p5",
+    en: "Gallery",
+    zh: "相册",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 5, w: 100, h: 7 },
+      { id: "slide-image", x: 5, y: 14, w: 43.5, h: 24 },
+      { id: "slide-image", x: 51.5, y: 14, w: 43.5, h: 24 },
+      { id: "slide-image", x: 5, y: 40, w: 43.5, h: 24 },
+      { id: "slide-image", x: 51.5, y: 40, w: 43.5, h: 24 },
+      { id: "slide-image", x: 5, y: 66, w: 43.5, h: 23 },
+      { id: "slide-image", x: 51.5, y: 66, w: 43.5, h: 23 },
+      { id: "ui-tabbar", x: 0, y: 91, w: 100, h: 9 },
+    ],
+  },
+];
+
+const TABLET_LAYOUTS = [
+  {
+    id: "t1",
+    en: "Split view",
+    zh: "分栏",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 2, w: 100, h: 5.5 },
+      { id: "ui-list", x: 3, y: 10, w: 32, h: 87 },
+      { id: "slide-title", x: 38, y: 10, w: 59, h: 7 },
+      { id: "slide-image", x: 38, y: 19, w: 59, h: 40 },
+      { id: "slide-text", x: 38, y: 61, w: 59, h: 25 },
+      { id: "ui-button", x: 38, y: 89, w: 26, h: 4.5 },
+    ],
+  },
+  {
+    id: "t2",
+    en: "Dashboard",
+    zh: "仪表盘",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 2, w: 100, h: 5.5 },
+      { id: "slide-chart", x: 3, y: 10, w: 62, h: 36 },
+      { id: "ui-card", x: 68, y: 10, w: 29, h: 36 },
+      { id: "ui-card", x: 3, y: 49, w: 30, h: 22 },
+      { id: "ui-card", x: 35, y: 49, w: 30, h: 22 },
+      { id: "ui-card", x: 67, y: 49, w: 30, h: 22 },
+      { id: "ui-list", x: 3, y: 74, w: 94, h: 16 },
+      { id: "ui-tabbar", x: 0, y: 93, w: 100, h: 7 },
+    ],
+  },
+  {
+    id: "t3",
+    en: "Article",
+    zh: "文章",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 2, w: 100, h: 5.5 },
+      { id: "slide-image", x: 3, y: 10, w: 94, h: 36 },
+      { id: "slide-title", x: 3, y: 49, w: 94, h: 7 },
+      { id: "slide-text", x: 3, y: 58, w: 94, h: 30 },
+      { id: "ui-button", x: 3, y: 91, w: 30, h: 4.5 },
+    ],
+  },
+  {
+    id: "t4",
+    en: "Gallery",
+    zh: "相册",
+    boxes: [
+      { id: "ui-nav", x: 0, y: 2, w: 100, h: 5.5 },
+      ...[10, 37, 64].flatMap((y) =>
+        [3, 35, 67].map((x) => ({ id: "slide-image", x, y, w: 30, h: 25 }))
+      ),
+      { id: "ui-tabbar", x: 0, y: 93, w: 100, h: 7 },
+    ],
+  },
+  {
+    id: "t5",
+    en: "Form",
+    zh: "表单",
+    boxes: [
+      { id: "slide-title", x: 12, y: 9, w: 76, h: 8 },
+      { id: "ui-input", x: 12, y: 21, w: 76, h: 5 },
+      { id: "ui-input", x: 12, y: 29, w: 76, h: 5 },
+      { id: "ui-input", x: 12, y: 37, w: 76, h: 5 },
+      { id: "ui-input", x: 12, y: 45, w: 76, h: 5 },
+      { id: "slide-text", x: 12, y: 54, w: 76, h: 14 },
+      { id: "ui-button", x: 12, y: 72, w: 76, h: 5 },
+    ],
+  },
+];
+
+function currentLayouts() {
+  if (format === "phone") return PHONE_LAYOUTS;
+  if (format === "tablet") return TABLET_LAYOUTS;
+  return SLIDE_LAYOUTS;
+}
+
+function nextBoxSlot(svg, w, h, id = "") {
+  const inset = format ? FORMATS[format].top : 0;
+  if (id === "ui-nav") return { x: PHOTO_W / 2, y: inset + h / 2 };
+  if (id === "ui-tabbar") return { x: PHOTO_W / 2, y: PHOTO_H - h / 2 };
   let bottom = 0;
+  let floor = PHOTO_H;
   for (const group of svg.querySelectorAll("g[data-box]")) {
     const sy = scaleXY(group).sy * 100;
     const cy = Number(group.dataset.ty || 0) + 50;
-    bottom = Math.max(bottom, cy + sy / 2);
+    if (group.getAttribute("data-symbol") === "ui-tabbar") floor = Math.min(floor, cy - sy / 2);
+    else bottom = Math.max(bottom, cy + sy / 2);
   }
   const gap = 10;
-  let top = bottom ? bottom + gap : 14;
-  if (top + h > PHOTO_H - 8) top = Math.max(8, PHOTO_H - 8 - h);
+  let top = bottom ? bottom + gap : Math.max(14, inset + 10);
+  if (top + h > floor - 8) top = Math.max(8, floor - 8 - h);
   return { x: PHOTO_W / 2, y: top + h / 2 };
 }
 
@@ -1424,7 +1805,11 @@ function stampSymbol(id, { select = true, record = true, rect = null } = {}) {
   group.setAttribute("data-symbol", id);
   group.setAttribute("id", `sym-${id}-${count + 1}`);
   if (def.kind === "layout") {
-    const size = BOX_SIZES[id] || [3.4, 1.2];
+    const base = BOX_SIZES[id] || [3.4, 1.2];
+    const k = boxScale();
+    const size = EDGE_BOXES.has(id)
+      ? [PHOTO_W / 100, base[1] * k.h]
+      : [Math.min(base[0] * k.w, (PHOTO_W - 28) / 100), base[1] * k.h];
     let cx;
     let cy;
     let sx = size[0];
@@ -1438,7 +1823,7 @@ function stampSymbol(id, { select = true, record = true, rect = null } = {}) {
       sy = h / 100;
     } else {
       activeLayout = "";
-      const slot = nextBoxSlot(svg, size[0] * 100, size[1] * 100);
+      const slot = nextBoxSlot(svg, size[0] * 100, size[1] * 100, id);
       cx = slot.x;
       cy = slot.y;
     }
@@ -1486,7 +1871,7 @@ function applySlideLayout(layoutId) {
   hideResult();
   if (sheet.dataset.mode !== "work") setView("work");
   setLibOpen(false);
-  const layout = SLIDE_LAYOUTS.find((item) => item.id === layoutId);
+  const layout = currentLayouts().find((item) => item.id === layoutId);
   clearLayoutBoxes();
   activeLayout = layout ? layout.id : "";
   if (!layout) {
@@ -1516,7 +1901,8 @@ function applySlideLayout(layoutId) {
   renderLayouts();
   syncEditButtons();
   refreshLayoutsVisibility();
-  setStatus(uiLang === "zh" ? `已应用版面 ${layout.id}。` : `Applied layout ${layout.id}.`);
+  const layoutName = layout[uiLang] || layout.id;
+  setStatus(uiLang === "zh" ? `已应用版面「${layoutName}」。` : `Applied layout “${layoutName}”.`);
 }
 
 function layoutPreviewHtml(boxes) {
@@ -1530,24 +1916,29 @@ function layoutPreviewHtml(boxes) {
 
 function renderLayouts() {
   if (!layoutsScroll) return;
-  const cards = SLIDE_LAYOUTS.map(
-    (layout) =>
-      `<button type="button" class="layout-card${activeLayout === layout.id ? " on" : ""}" data-layout="${layout.id}" role="option" aria-selected="${activeLayout === layout.id}" aria-label="Layout ${layout.id}">` +
+  const cards = currentLayouts().map((layout) => {
+    const name = DESKTOP ? layout[uiLang] || layout.id : layout.id;
+    return (
+      `<button type="button" class="layout-card${activeLayout === layout.id ? " on" : ""}" data-layout="${layout.id}" role="option" aria-selected="${activeLayout === layout.id}" aria-label="${escapeXml(layout[uiLang] || `Layout ${layout.id}`)}">` +
       `<span class="layout-preview">${layoutPreviewHtml(layout.boxes)}</span>` +
-      `<span class="layout-n">${layout.id}</span>` +
+      `<span class="layout-n">${escapeXml(name)}</span>` +
       `</button>`
-  ).join("");
+    );
+  }).join("");
+  const blank = DESKTOP ? `<span>${uiLang === "zh" ? "空白" : "Blank"}</span>` : "";
   layoutsScroll.innerHTML =
     cards +
-    `<button type="button" class="layout-add" data-layout="" aria-label="Blank layout">+</button>`;
+    `<button type="button" class="layout-add" data-layout="" aria-label="Blank layout">+${blank}</button>`;
 }
 
 function setLayoutsOpen(on) {
   if (!layoutsEl) return;
   if (on) setLibOpen(false);
+  const changed = layoutsEl.hidden === on;
   layoutsEl.hidden = !on;
   layoutsToggle?.classList.toggle("on", on);
   if (on) renderLayouts();
+  if (changed) layoutArtboard();
 }
 
 function canvasElementCount() {
@@ -1558,6 +1949,10 @@ function canvasElementCount() {
 
 // Layout presets stay hidden until the canvas has at least one element.
 function refreshLayoutsVisibility() {
+  if (DESKTOP) {
+    setLayoutsOpen(true);
+    return;
+  }
   if (sheet.dataset.mode !== "work") {
     setLayoutsOpen(false);
     return;
@@ -1631,7 +2026,7 @@ function clearEmptyStage() {
   bananaBtn.disabled = true;
   history = [];
   historyIndex = -1;
-  stage.innerHTML = `<p id="empty">${sourcePhoto ? copy().emptyNext : copy().emptyBeat}</p>`;
+  stage.innerHTML = `<p id="empty">${sourcePhoto ? copy().emptyNext : emptyHint()}</p>`;
   syncEditButtons();
   refreshLayoutsVisibility();
 }
@@ -1707,7 +2102,7 @@ function renderLibrary() {
 
 function setLibOpen(on) {
   if (!libEl) return;
-  if (on && layoutsEl && !layoutsEl.hidden) {
+  if (on && !DESKTOP && layoutsEl && !layoutsEl.hidden) {
     layoutsEl.hidden = true;
     layoutsToggle?.classList.remove("on");
   }
@@ -2550,7 +2945,7 @@ function openBlank() {
   historyIndex = -1;
   selected = null;
   bananaBtn.disabled = true;
-  stage.innerHTML = `<p id="empty">${copy().emptyBeat}</p>`;
+  stage.innerHTML = `<p id="empty">${emptyHint()}</p>`;
   resetCanvasView();
   setView("work");
   syncDescInput();
@@ -2586,7 +2981,7 @@ async function openScene(scene) {
     barSub.textContent = "";
     return;
   }
-  stage.innerHTML = `<p id="empty">${copy().emptyBeat}</p>`;
+  stage.innerHTML = `<p id="empty">${emptyHint()}</p>`;
   syncEditButtons();
   barSub.textContent = "";
 }
@@ -3024,13 +3419,24 @@ layoutsScroll?.addEventListener("click", (event) => {
   applySlideLayout(card.dataset.layout || "");
 });
 
+document.getElementById("format-switch")?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-format]");
+  if (button) setFormat(button.dataset.format);
+});
+
 renderLayouts();
 
 window.addEventListener("message", (event) => {
   if (event.data?.type === "lang") applyLang(event.data.lang);
 });
 applyLang(uiLang);
-refreshScenes().then(() => setView("open"));
+if (DESKTOP) {
+  openBlank();
+  layoutArtboard();
+}
+refreshScenes().then(() => {
+  if (!DESKTOP) setView("open");
+});
 fetch("/api/sd/library")
   .then((response) => response.json())
   .then((body) => {

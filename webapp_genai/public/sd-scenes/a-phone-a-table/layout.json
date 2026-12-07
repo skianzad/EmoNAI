@@ -1,0 +1,27 @@
+{
+  "concept": "a phone a table",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "object",
+      "type": "object",
+      "label": "Phone",
+      "description": "",
+      "x": 20.5,
+      "y": 23.6
+    },
+    {
+      "kind": "object",
+      "type": "object",
+      "label": "Table",
+      "description": "",
+      "x": 50,
+      "y": 23.6
+    }
+  ]
+}

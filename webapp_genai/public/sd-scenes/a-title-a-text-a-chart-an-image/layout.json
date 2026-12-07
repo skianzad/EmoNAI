@@ -1,0 +1,55 @@
+{
+  "concept": "a title a text  a chart an image",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "title",
+      "label": "Title",
+      "description": "",
+      "left": 5,
+      "top": 4,
+      "width": 90,
+      "height": 12,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "text",
+      "label": "Text",
+      "description": "",
+      "left": 5,
+      "top": 18,
+      "width": 43,
+      "height": 48,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "image",
+      "label": "Image",
+      "description": "",
+      "left": 52,
+      "top": 18,
+      "width": 43,
+      "height": 48,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "chart",
+      "label": "Chart",
+      "description": "",
+      "left": 5,
+      "top": 70,
+      "width": 90,
+      "height": 24,
+      "elements": []
+    }
+  ]
+}

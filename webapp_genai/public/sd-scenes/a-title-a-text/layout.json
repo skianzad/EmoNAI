@@ -1,0 +1,33 @@
+{
+  "concept": "a title a text",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "title",
+      "label": "Title",
+      "description": "",
+      "left": 5,
+      "top": 4,
+      "width": 90,
+      "height": 12,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "text",
+      "label": "Text",
+      "description": "",
+      "left": 5,
+      "top": 18,
+      "width": 90,
+      "height": 74,
+      "elements": []
+    }
+  ]
+}

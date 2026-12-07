@@ -78,6 +78,13 @@ export const SYMBOLS = {
   "slide-flow": item("slide-flow", "Flowchart", "流程图", ["flowchart", "flowcharts", "流程图"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><rect x="11" y="26" width="12" height="10" rx="2"/><rect x="42" y="16" width="12" height="10" rx="2"/><rect x="42" y="38" width="12" height="10" rx="2"/><path d="M23 31 H32 L40 21 M32 31 L40 43"/></g>`, "layout"),
   "slide-chart": item("slide-chart", "Chart", "图表", ["chart", "charts", "graph", "graphs", "图表"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M16 46 V34 M26 46 V26 M36 46 V38 M46 46 V20"/></g>`, "layout"),
   "slide-table": item("slide-table", "Table", "表格", ["spreadsheet", "spreadsheets", "datatable", "表格"], `<g style="${S.fill}"><rect x="6" y="10" width="52" height="44" rx="3"/><path d="M6 24 H58 M6 38 H58 M24 10 V54 M41 10 V54"/></g>`, "layout"),
+  // App wireframe components (phone / tablet artboards).
+  "ui-nav": item("ui-nav", "Nav bar", "导航栏", ["navbar", "navigation", "appbar", "toolbar", "导航栏", "导航"], `<g style="${S.fill}"><rect x="4" y="14" width="56" height="16" rx="3"/><path d="M12 18 L8 22 L12 26 M24 22 H40"/></g>`, "layout"),
+  "ui-tabbar": item("ui-tabbar", "Tab bar", "标签栏", ["tabbar", "tabs", "bottombar", "标签栏"], `<g style="${S.fill}"><rect x="4" y="38" width="56" height="16" rx="3"/><rect x="10" y="42" width="6" height="6" rx="1.5"/><rect x="24" y="42" width="6" height="6" rx="1.5"/><rect x="38" y="42" width="6" height="6" rx="1.5"/><rect x="50" y="42" width="6" height="6" rx="1.5"/></g>`, "layout"),
+  "ui-button": item("ui-button", "Button", "按钮", ["button", "buttons", "cta", "按钮"], `<g style="${S.fill}"><rect x="6" y="22" width="52" height="20" rx="10"/><path d="M22 32 H42" style="stroke-width:3.5"/></g>`, "layout"),
+  "ui-input": item("ui-input", "Input", "输入框", ["input", "inputs", "searchbar", "search", "field", "textfield", "输入框", "搜索框"], `<g style="${S.fill}"><rect x="4" y="22" width="56" height="20" rx="6"/><circle cx="14" cy="31" r="4"/><path d="M17 34 L20 37 M26 32 H46"/></g>`, "layout"),
+  "ui-list": item("ui-list", "List", "列表", ["list", "lists", "listview", "列表"], `<g style="${S.fill}"><circle cx="13" cy="16" r="5"/><path d="M24 14 H52 M24 19 H42"/><circle cx="13" cy="32" r="5"/><path d="M24 30 H52 M24 35 H42"/><circle cx="13" cy="48" r="5"/><path d="M24 46 H52 M24 51 H42"/></g>`, "layout"),
+  "ui-card": item("ui-card", "Card", "卡片", ["card", "cards", "tile", "卡片"], `<g style="${S.fill}"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M8 36 H56 M14 44 H44 M14 50 H34"/><path d="M14 32 L24 20 L32 28 L38 22 L50 32"/></g>`, "layout"),
 };
 
 // "table" already means the furniture symbol, so the table box is typed as "spreadsheet".
@@ -85,6 +92,7 @@ SYMBOLS["slide-table"].word = "spreadsheet";
 
 export const CATEGORIES = [
   { id: "slide", en: "Slide", zh: "幻灯片", ids: ["slide-title", "slide-text", "slide-image", "slide-outline", "slide-flow", "slide-chart", "slide-table"] },
+  { id: "wireframe", en: "Wireframe", zh: "线框", ids: ["ui-nav", "ui-tabbar", "ui-button", "ui-input", "ui-list", "ui-card"] },
   { id: "animals", en: "Animals", zh: "动物", ids: ["dog", "cat", "bird", "fish", "horse", "rabbit", "butterfly"] },
   { id: "people", en: "People", zh: "人物", ids: ["person", "man", "woman", "child"] },
   { id: "saved", en: "Saved", zh: "已保存", ids: [] },

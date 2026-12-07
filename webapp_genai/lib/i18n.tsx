@@ -75,11 +75,13 @@ type Dict = {
   approachControls: string;
   approachSketch: string;
   approachRefs: string;
+  approachWork: string;
   approachBlurbTree: string;
   approachBlurbIslands: string;
   approachBlurbControls: string;
   approachBlurbSketch: string;
   approachBlurbRefs: string;
+  approachBlurbWork: string;
   approachesLabel: string;
   comboVersions: string;
   comboSliders: string;
@@ -176,12 +178,14 @@ const en: Dict = {
   approachControls: "Structured prompt controls",
   approachSketch: "Fast preview",
   approachRefs: "Supporting references",
+  approachWork: "Xiaoyi Work",
   approachBlurbTree: "Each prompt is a branch, and later edits build on a parent result. Open a prompt, add a subprompt, or hide a version — the photo is the history of those branches, not a single overwritten image.",
   approachBlurbIslands: "Each AI change becomes its own region you can keep, move, or undo. Regeneration does not force you to accept every pixel the model touched, so real edits stay separate from unwanted drift.",
   approachBlurbControls: "Instead of a new freeform prompt, change one axis of the scene: pick a sky, set crowd density, or restyle the background and coat for a professional look.",
   approachBlurbSketch: "Fast preview is Sketch Director: type dog, cat, bird — or pick from a PowerPoint-style symbol library — and those stamps appear immediately. Already placed symbols stay; Sketch only draws what is not in the library.",
   approachBlurbRefs: "Supporting references would use burst frames, Live Photos, or Gallery shots as evidence so an edit copies real detail. That work has not started; nothing in this demo is a references prototype.",
-  approachesLabel: "Five approaches",
+  approachBlurbWork: "Xiaoyi Work stays unchanged: + opens Add files / Skills / Connectors / Experts. The five Visual AI Skills live under Skills — Image Editing, Rapid Creation, Sketch-to-Image, Visual Understanding, and Interactive Image.",
+  approachesLabel: "Six approaches",
   comboVersions: "Version tree",
   comboSliders: "Colour, size, hide",
   controlsTitle: "Structured prompt controls",
@@ -277,12 +281,14 @@ const zh: Dict = {
   approachControls: "Structured prompt controls",
   approachSketch: "Fast preview",
   approachRefs: "Supporting references",
+  approachWork: "Xiaoyi Work",
   approachBlurbTree: "每次提示都是一条分支，后续修改叠在父结果上。打开提示、加子提示或隐藏某个版本，照片就是这些分支的历史，而不是被覆盖掉的单张图。",
   approachBlurbIslands: "每一次 AI 改动都变成可保留、可移动、可撤销的独立区域。重新生成时不必接受模型碰到的每一个像素，真正的编辑和多余的漂移得以分开。",
   approachBlurbControls: "不必再写一条自由提示，只改场景的一个维度：换天空、调人群疏密，或改背景和外套做成正装。",
   approachBlurbSketch: "Fast preview 就是 Sketch Director：输入狗、猫、鸟，或从符号库点选，符号立刻出现在画面上。已经放上的符号会保留，草图只画库里没有的部分。",
   approachBlurbRefs: "Supporting references 本应用连拍、实况照片或图库原图当证据，让编辑拷贝真实细节。这项工作还没开始；当前演示里没有任何参考图原型。",
-  approachesLabel: "Five approaches",
+  approachBlurbWork: "小艺Work 界面不变：+ 打开添加文件 / 技能 / 连接器 / 专家。五个视觉 AI 技能挂在「技能」下——图像编辑、快速创作、草图生成、视觉理解、交互图像。",
+  approachesLabel: "六种方案",
   comboVersions: "Version tree",
   comboSliders: "Colour, size, hide",
   controlsTitle: "Structured prompt controls",

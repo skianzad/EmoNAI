@@ -1,0 +1,19 @@
+{
+  "concept": "a phone a tabl",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "object",
+      "type": "object",
+      "label": "Phone",
+      "description": "",
+      "x": 20.5,
+      "y": 23.6
+    }
+  ]
+}

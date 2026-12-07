@@ -1,11 +1,7 @@
 "use client";
 
-import { Approaches } from "@/components/Approaches";
+import { XiaoyiWorkShell } from "@/components/xiaoyi-work/XiaoyiWorkShell";
 
 export default function Page() {
-  return (
-    <main className="stage">
-      <Approaches />
-    </main>
-  );
+  return <XiaoyiWorkShell />;
 }

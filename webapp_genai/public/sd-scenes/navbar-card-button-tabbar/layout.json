@@ -1,0 +1,55 @@
+{
+  "concept": "navbar card button tabbar",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 844
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "ui-nav",
+      "label": "Nav bar",
+      "description": "",
+      "left": 0,
+      "top": 5.2,
+      "width": 100,
+      "height": 6.6,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "ui-card",
+      "label": "Card",
+      "description": "",
+      "left": 6.4,
+      "top": 13,
+      "width": 87.2,
+      "height": 22.5,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "ui-button",
+      "label": "Button",
+      "description": "",
+      "left": 6.4,
+      "top": 36.7,
+      "width": 87.2,
+      "height": 5.9,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "ui-tabbar",
+      "label": "Tab bar",
+      "description": "",
+      "left": 0,
+      "top": 91.7,
+      "width": 100,
+      "height": 8.3,
+      "elements": []
+    }
+  ]
+}

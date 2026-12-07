@@ -183,10 +183,12 @@ export async function cutIslands(islands: Island[], points: { x: number; y: numb
       for (let i = 0; i < labels.length; i++) {
         if (labels[i] === part.id) area += 1;
       }
+      const mask = maskUrl(labels, part.id, width, height);
       next.push({
         id: uid(),
         label: parts.length === 2 ? (index === 0 ? "Cut A" : "Cut B") : `Cut ${index + 1}`,
-        mask: maskUrl(labels, part.id, width, height),
+        mask,
+        fullMask: mask,
         color: colors[(colorStart + piece++) % colors.length],
         area,
       });

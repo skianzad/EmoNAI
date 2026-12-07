@@ -1,0 +1,33 @@
+{
+  "concept": "a title a chart",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "title",
+      "label": "Title",
+      "description": "sasdasdada",
+      "left": 6.5,
+      "top": 2.7,
+      "width": 87.2,
+      "height": 15.8,
+      "elements": []
+    },
+    {
+      "kind": "box",
+      "type": "chart",
+      "label": "Chart",
+      "description": "",
+      "left": 23.1,
+      "top": 20.4,
+      "width": 53.8,
+      "height": 25,
+      "elements": []
+    }
+  ]
+}

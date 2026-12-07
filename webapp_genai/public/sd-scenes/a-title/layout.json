@@ -1,0 +1,22 @@
+{
+  "concept": "a title",
+  "version": 1,
+  "canvas": {
+    "width": 390,
+    "height": 520
+  },
+  "units": "percent of canvas; elements inside a box use percent of that box",
+  "items": [
+    {
+      "kind": "box",
+      "type": "title",
+      "label": "Title",
+      "description": "",
+      "left": 6.4,
+      "top": 2.7,
+      "width": 87.2,
+      "height": 15.8,
+      "elements": []
+    }
+  ]
+}

@@ -947,6 +947,346 @@ body.embed .thumbs {
   scrollbar-width: thin;
 }
 
+/* Desktop / laptop shell for Xiaoyi Work skills */
+body.embed.desktop {
+  color: #111827;
+  background: #f3f4f6;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+}
+body.embed.desktop #phone,
+body.embed.desktop .bezel,
+body.embed.desktop .screen,
+body.embed.desktop #sheet {
+  background: #f3f4f6;
+}
+body.embed.desktop .bar {
+  height: 58px;
+  padding: 0 18px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+body.embed.desktop .bar-title b {
+  color: #111827;
+  font-size: 15px;
+}
+body.embed.desktop .bar-title span {
+  color: #6b7280;
+}
+body.embed.desktop .ibtn {
+  color: #4b5563;
+  border-radius: 10px;
+}
+body.embed.desktop .ibtn:hover {
+  background: #f3f4f6;
+}
+body.embed.desktop #photo {
+  width: auto;
+  margin: 16px 20px 12px;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+body.embed.desktop #canvas-plane {
+  background-color: #f8fafc;
+  background-image: radial-gradient(circle, #dbe3ee 1px, transparent 1.3px);
+}
+body.embed.desktop #open-panel,
+body.embed.desktop #work {
+  width: min(920px, calc(100% - 40px));
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+body.embed.desktop #desc,
+body.embed.desktop #prompt,
+body.embed.desktop .compose #desc {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+}
+body.embed.desktop #prompt::placeholder,
+body.embed.desktop #desc::placeholder {
+  color: #9ca3af;
+}
+body.embed.desktop .thumbs,
+body.embed.desktop .browse {
+  color: #374151;
+}
+body.embed.desktop .caption span {
+  color: #6b7280;
+}
+body.embed.desktop #sketch,
+body.embed.desktop #banana,
+body.embed.desktop #lib-toggle,
+body.embed.desktop #layouts-toggle,
+body.embed.desktop .upload-tile,
+body.embed.desktop .empty-tile {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #111827;
+}
+body.embed.desktop #banana,
+body.embed.desktop #sketch {
+  background: #111827;
+  border-color: transparent;
+  color: #fff;
+}
+body.embed.desktop #lib,
+body.embed.desktop #layouts {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e5e7eb;
+  color: #111827;
+}
+body.embed.desktop #edit-bar {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e5e7eb;
+  color: #111827;
+}
+body.embed.desktop #edit-bar button {
+  color: #111827;
+}
+body.embed.desktop #busy {
+  background: rgba(243, 244, 246, 0.88);
+  color: #111827;
+}
+body.embed.desktop #empty {
+  color: #94a3b8;
+  padding: 0 12%;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Desktop artboard: a slide or a phone / tablet screen centred on the dotted canvas */
+.format-switch,
+.layouts-title { display: none; }
+
+body.embed.desktop .stage,
+body.embed.desktop #photo-under,
+body.embed.desktop #photo-out {
+  position: absolute;
+  left: var(--ax, 0);
+  top: var(--ay, 0);
+  width: var(--aw, 100%);
+  height: var(--ah, 100%);
+  inset: auto;
+  left: var(--ax, 0);
+  top: var(--ay, 0);
+}
+body.embed.desktop .stage {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #e2e8f0, 0 18px 44px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+body.embed.desktop .stage.over-photo { background: transparent; }
+body.embed.desktop .stage svg { border-radius: inherit; }
+body.embed.desktop .stage::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 0;
+  top: -26px;
+  font: 600 11px Inter, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body.embed.desktop #photo-out { object-fit: cover; border-radius: 4px; }
+
+body.embed.desktop #photo[data-format="phone"] .stage,
+body.embed.desktop #photo[data-format="phone"] #photo-out {
+  border-radius: 13% / 6%;
+}
+body.embed.desktop #photo[data-format="phone"] .stage {
+  box-shadow: 0 0 0 8px #1f2937, 0 0 0 9px #475569, 0 26px 56px rgba(15, 23, 42, 0.28);
+}
+body.embed.desktop #photo[data-format="phone"] .stage::before {
+  content: "";
+  position: absolute;
+  top: 1.1%;
+  left: 50%;
+  width: 26%;
+  height: 3.2%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1f2937;
+  z-index: 2;
+  pointer-events: none;
+}
+body.embed.desktop #photo[data-format="tablet"] .stage,
+body.embed.desktop #photo[data-format="tablet"] #photo-out {
+  border-radius: 4.5% / 3.1%;
+}
+body.embed.desktop #photo[data-format="tablet"] .stage {
+  box-shadow: 0 0 0 11px #1f2937, 0 0 0 12px #475569, 0 26px 56px rgba(15, 23, 42, 0.24);
+}
+body.embed.desktop #photo[data-format="tablet"] .stage::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #475569;
+  z-index: 2;
+  pointer-events: none;
+}
+body.embed.desktop #photo[data-format="phone"] .stage::after,
+body.embed.desktop #photo[data-format="tablet"] .stage::after {
+  top: -40px;
+}
+
+/* Left rail: canvas format + layout templates, like a slide sorter */
+body.embed.desktop #layouts {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 156px;
+  padding: 14px 12px 16px;
+  border: 0;
+  border-right: 1px solid #e5e7eb;
+  border-radius: 0;
+  background: #fff;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+body.embed.desktop .format-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #eef0f3;
+}
+body.embed.desktop .format-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: #4b5563;
+  font: 600 12px Inter, "PingFang SC", system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+body.embed.desktop .format-btn:hover { background: #f3f4f6; }
+body.embed.desktop .format-btn.on {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+body.embed.desktop .layouts-title {
+  display: block;
+  margin: 0 0 8px 2px;
+  font: 700 10.5px Inter, "PingFang SC", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+body.embed.desktop .layouts-scroll {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+body.embed.desktop #layouts[data-format="phone"] .layouts-scroll,
+body.embed.desktop #layouts[data-format="tablet"] .layouts-scroll {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+body.embed.desktop .layout-card,
+body.embed.desktop .layout-add {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  height: auto;
+  padding: 5px 5px 6px;
+  border-radius: 8px;
+}
+body.embed.desktop .layout-card {
+  border: 1.5px solid #e5e7eb;
+  box-shadow: none;
+}
+body.embed.desktop .layout-card:hover { border-color: #93c5fd; }
+body.embed.desktop .layout-card.on {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+body.embed.desktop .layout-card .layout-preview {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: var(--ar, 16 / 9);
+  border: 1px solid #eef1f5;
+  background: #fff;
+}
+body.embed.desktop .layout-card .layout-n {
+  position: static;
+  font: 600 10.5px Inter, "PingFang SC", system-ui, sans-serif;
+  color: #6b7280;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.embed.desktop .layout-add {
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 18px;
+  flex-direction: row;
+  gap: 6px;
+}
+body.embed.desktop .layout-add span { font: 600 11px Inter, "PingFang SC", system-ui, sans-serif; }
+body.embed.desktop #sheet[data-mode="work"] #open-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  margin: 0 auto 14px;
+}
+body.embed.desktop #sheet[data-mode="work"] #work {
+  width: 100%;
+  margin: 0;
+  padding: 8px 8px 8px 10px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+}
+body.embed.desktop #work .compose { order: 1; flex: 1 1 auto; }
+body.embed.desktop #work .feature { order: 2; flex: 0 0 auto; }
+body.embed.desktop #work #banana { padding: 12px 18px; white-space: nowrap; }
+body.embed.desktop #work .compose #mic { flex-basis: 42px; width: 42px; height: 42px; }
+body.embed.desktop #lib { left: 156px; width: auto; }
+body.embed.desktop #edit-bar {
+  top: 10px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+body.embed.desktop #edit-bar button { padding: 7px 12px; font-size: 12px; }
+
 #desc {
   width: 100%;
   border-radius: 12px;

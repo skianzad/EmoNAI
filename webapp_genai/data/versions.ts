@@ -32,11 +32,13 @@ export function versionTree(layers: Layer[]): VersionNode[] {
   return nodes;
 }
 
+type TreeNode = { id: string; parentId: string | null };
+
 /**
  * Photo for the open prompt: every top-level prompt, plus this prompt if it is nested.
  * A subprompt stays off the main prompt's photo until that subprompt is opened.
  */
-export function shownLayers(layers: Layer[], activeId: string) {
+export function shownLayers<T extends TreeNode>(layers: T[], activeId: string) {
   const open = new Set<string>();
   let current: string | null = activeId;
   let steps = 0;
@@ -49,7 +51,7 @@ export function shownLayers(layers: Layer[], activeId: string) {
 }
 
 /** This version plus its parents, oldest first, in the order they paint. */
-export function branchEndingAt(layers: Layer[], id: string) {
+export function branchEndingAt<T extends TreeNode>(layers: T[], id: string) {
   const chain = new Set<string>();
   let current: string | null = id;
   let steps = 0;
@@ -61,7 +63,7 @@ export function branchEndingAt(layers: Layer[], id: string) {
   return layers.filter((layer) => chain.has(layer.id));
 }
 
-export function insertAfterBranch(layers: Layer[], parentId: string, child: Layer) {
+export function insertAfterBranch<T extends TreeNode>(layers: T[], parentId: string, child: T) {
   const descendants = new Set<string>();
   const stack = layers.filter((layer) => layer.parentId === parentId).map((layer) => layer.id);
   while (stack.length) {
@@ -83,7 +85,7 @@ export function insertAfterBranch(layers: Layer[], parentId: string, child: Laye
 }
 
 /** This version and every version that hangs under it. */
-export function removedIds(layers: Layer[], id: string) {
+export function removedIds<T extends TreeNode>(layers: T[], id: string) {
   const remove = new Set<string>([id]);
   let grew = true;
   while (grew) {
@@ -102,7 +104,7 @@ export function removedIds(layers: Layer[], id: string) {
 export type DropPlace = "before" | "after" | "inside";
 
 /** Move a prompt, including under a different prompt or out to the top. */
-export function moveVersion(layers: Layer[], dragId: string, overId: string, place: DropPlace) {
+export function moveVersion<T extends TreeNode>(layers: T[], dragId: string, overId: string, place: DropPlace) {
   const movingIds = removedIds(layers, dragId);
   if (movingIds.has(overId)) return layers;
   const over = layers.find((layer) => layer.id === overId);

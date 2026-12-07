@@ -1,6 +1,11 @@
 import type { Island } from "@/data/edits";
 import type { Layer } from "@/data/versions";
 
+export type CompositeLayer = Layer & {
+  /** Paint the entire generated photo (phone AiEdit add approve). */
+  fullFrame?: boolean;
+};
+
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
@@ -26,10 +31,10 @@ function keptIslands(islands: Island[], enabled: Record<string, boolean>, minAre
   return islands.filter((island) => island.area >= minArea && enabled[island.id] !== false);
 }
 
-/** Original, then each visible layer painted only inside its islands. */
+/** Original, then each visible layer painted only inside its islands (or full-frame for adds). */
 export async function renderComposite(
   originalSrc: string,
-  layers: Layer[],
+  layers: CompositeLayer[],
   enabled: Record<string, boolean>,
   minArea: number
 ) {
@@ -45,9 +50,13 @@ export async function renderComposite(
 
   for (const layer of layers) {
     if (!layer.visible) continue;
+    const edited = await loadImage(layer.edited);
+    if (layer.fullFrame) {
+      ctx.drawImage(edited, 0, 0, width, height);
+      continue;
+    }
     const islands = keptIslands(layer.islands, enabled, minArea);
     if (islands.length === 0) continue;
-    const edited = await loadImage(layer.edited);
     for (const island of islands) {
       const mask = await loadImage(island.mask);
       ctx.drawImage(paintIsland(edited, mask, width, height), 0, 0);

@@ -76,12 +76,12 @@ export async function runEditor(
 
 async function tryAlternateEditors(prompt: string, image: string, mime: string, mask?: MaskImage) {
   // Qwen works but is slow; still better than a hard 502 on IMAGE_RECITATION.
-  for (const id of ["qwen_image_3", "gpt_image_2"] as EditorId[]) {
+  for (const id of ["seedream_5_pro", "qwen_image_3"] as EditorId[]) {
     const apiKey = key(KEY_NAME[id]);
     if (!apiKey) continue;
     try {
-      if (id === "qwen_image_3") return await qwen(apiKey, prompt, image, mime, mask);
-      return await gptImage(apiKey, prompt, image, mime, mask);
+      if (id === "seedream_5_pro") return await seedream(apiKey, prompt, image, mime, mask);
+      return await qwen(apiKey, prompt, image, mime, mask);
     } catch (error) {
       console.error("[runEdit] alternate", id, error instanceof Error ? error.message : error);
     }

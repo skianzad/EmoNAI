@@ -1,0 +1,490 @@
+.xph-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  padding: 24px 16px 40px;
+  background:
+    radial-gradient(900px 420px at 50% -10%, #dbe7ff 0%, transparent 60%),
+    #eef1f6;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+}
+
+.xph-chrome {
+  width: min(420px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.xph-back-desk {
+  font-size: 13px;
+  font-weight: 650;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.xph-back-desk:hover {
+  text-decoration: underline;
+}
+
+.xph-lang {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e5e7eb;
+}
+
+.xph-lang button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b7280;
+  font: 650 12px/1 inherit;
+  cursor: pointer;
+}
+
+.xph-lang button.on {
+  background: #111827;
+  color: #fff;
+}
+
+.xph-page .phone {
+  margin: 0;
+}
+
+.xph-page .screen {
+  background: #f4f5f7;
+  overflow: hidden;
+}
+
+.xph-page .screen > .status {
+  color: #111827;
+}
+
+.xph-page .screen > .gesture {
+  background: #111827;
+  opacity: 0.25;
+}
+
+.xph-page .screen > .xph-home,
+.xph-page .screen > .xph-skills,
+.xph-page .screen > .xph-demo {
+  flex: 1;
+  min-height: 0;
+}
+
+.xph-home {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  color: #111827;
+}
+
+.xph-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px 4px;
+}
+
+.xph-top-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.xph-menu {
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  display: grid;
+  gap: 4px;
+  place-content: center;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.xph-menu span {
+  display: block;
+  width: 14px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: #111827;
+}
+
+.xph-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xph-brand strong {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.xph-brand em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.xph-model {
+  margin-top: 2px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font: 500 12px/1 inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.xph-top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.xph-top-actions button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.xph-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 12px;
+  text-align: center;
+}
+
+.xph-hero {
+  position: relative;
+  width: 180px;
+  height: 150px;
+  margin: 8px auto 10px;
+}
+
+.xph-glow {
+  position: absolute;
+  inset: 40% 10% auto;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.35), transparent 70%);
+  filter: blur(8px);
+}
+
+.xph-orb {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 78px;
+  height: 78px;
+  margin-left: -39px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c4b5fd, #6366f1 45%, #312e81 100%);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.35);
+  z-index: 2;
+}
+
+.xph-orb i {
+  position: absolute;
+  top: 34px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #67e8f9;
+  box-shadow: 0 0 10px #67e8f9;
+}
+
+.xph-orb i:first-child {
+  left: 22px;
+}
+
+.xph-orb i:last-child {
+  right: 22px;
+}
+
+.xph-laptop {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 132px;
+  height: 78px;
+  margin-left: -66px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #e0e7ff, #94a3b8);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+  z-index: 1;
+}
+
+.xph-laptop::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  bottom: 18px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #1e1b4b, #312e81 40%, #67e8f9);
+}
+
+.xph-home h1 {
+  margin: 0 8px 10px;
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.xph-rec {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.xph-recs {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.xph-rec-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: #111827;
+  font: 600 14px/1.2 inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.xph-rec-row em {
+  font-style: normal;
+  color: #c0c4cc;
+  font-size: 18px;
+}
+
+.xph-rec-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+
+.xph-rec-ico.blue {
+  background: #dbeafe;
+}
+
+.xph-rec-ico.red {
+  background: #fee2e2;
+}
+
+.xph-rec-ico.green {
+  background: #d1fae5;
+}
+
+.xph-dock {
+  padding: 8px 14px 18px;
+  background: linear-gradient(180deg, transparent, #f4f5f7 24%);
+}
+
+.xph-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.xph-shortcuts button {
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font: 500 10px/1.2 inherit;
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.xph-shortcuts button span {
+  font-size: 18px;
+  color: #4b5563;
+}
+
+.xph-composer {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.xph-composer input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 13px/1.2 inherit;
+  color: #111827;
+  min-width: 0;
+}
+
+.xph-mic,
+.xph-add {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #f3f4f6;
+  cursor: pointer;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+}
+
+.xph-skills,
+.xph-demo {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: #f8fafc;
+}
+
+.xph-skills {
+  grid-template-rows: auto auto 1fr;
+}
+
+.xph-skills-bar {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 4px 8px;
+  background: #fff;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.xph-skills-bar button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: #111827;
+  cursor: pointer;
+}
+
+.xph-skills-bar strong {
+  text-align: center;
+  font-size: 15px;
+}
+
+.xph-demo-home {
+  width: auto !important;
+  padding: 0 8px !important;
+  font: 650 12px/36px inherit !important;
+  color: #2563eb !important;
+}
+
+.xph-skills-lead {
+  margin: 12px 16px 4px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.xph-skills-list {
+  overflow: auto;
+  padding: 8px 12px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.xph-skills-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.xph-skills-copy strong {
+  display: block;
+  font-size: 14px;
+  color: #111827;
+}
+
+.xph-skills-copy em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.35;
+}
+
+.xph-demo-body {
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: #0b0b0c;
+}
+
+.xph-demo-body > * {
+  height: 100%;
+}
+
+.xph-sd-frame,
+.xph-wait {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0b0b0c;
+  color: #9ca3af;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}

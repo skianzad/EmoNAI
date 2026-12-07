@@ -249,11 +249,36 @@ button {
   color: #8a8378;
 }
 
+.approach-home-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.approach-home-link:hover {
+  text-decoration: underline;
+}
+
 .approach-blurb {
   margin: 0;
   font-size: 15px;
   line-height: 1.55;
   color: #3f3b36;
+}
+
+.approach-work-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #1c4d8c;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .approach-rail .lang-switch {
