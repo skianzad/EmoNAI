@@ -35,11 +35,11 @@ export const VISUAL_SKILLS: VisualSkill[] = [
     slash: "/create",
     en: {
       name: "Rapid Creation",
-      blurb: "Lay out PPT slides or phone / tablet app wireframes, then generate with AI.",
+      blurb: "Sketch layouts or grow PPT / phone UI from natural-language intent, then generate with AI.",
     },
     zh: {
       name: "快速创作",
-      blurb: "快速排版 PPT 幻灯片或手机 / 平板应用线框，再用 AI 生成。",
+      blurb: "草图排版，或用自然语言意图生长 PPT / 手机界面，再用 AI 生成。",
     },
   },
   {

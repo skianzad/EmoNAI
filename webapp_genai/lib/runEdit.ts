@@ -308,7 +308,15 @@ function dataUrl(mime: string, encoded: string) {
 
 async function readJson(response: Response, name: string) {
   const text = await response.text();
-  if (!response.ok) throw new Error(`${name} ${response.status}: ${text.slice(0, 240)}`);
+  if (!response.ok) {
+    const html = /^\s*<!doctype html|^\s*<html/i.test(text);
+    if (html && (response.status === 403 || response.status === 413 || response.status === 502)) {
+      throw new Error(
+        `${name} ${response.status}: local proxy rejected the request (payload too large). Try a smaller photo.`
+      );
+    }
+    throw new Error(`${name} ${response.status}: ${text.slice(0, 240)}`);
+  }
   return JSON.parse(text);
 }
 

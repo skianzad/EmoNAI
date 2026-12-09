@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { InteractiveImageSkill } from "./InteractiveImageSkill";
-import { SkillFrame } from "./SkillFrame";
+import { RapidCreationSkill } from "./RapidCreationSkill";
 import { VISUAL_SKILLS, type VisualSkillId } from "./skills";
 import { VisualUnderstandingSkill } from "./VisualUnderstandingSkill";
 import { XiaoyiWorkApp } from "./XiaoyiWorkApp";
@@ -48,13 +48,7 @@ export function XiaoyiWorkShell() {
   }
 
   if (skillId === "rapid-creation") {
-    return (
-      <SkillFrame skill={skill} onBack={back} wide>
-        <div className="xws-frame-wrap">
-          <iframe className="xws-frame" title={skill.en.name} src="/sd/index.html?desktop=1" />
-        </div>
-      </SkillFrame>
-    );
+    return <RapidCreationSkill onBack={back} />;
   }
 
   if (skillId === "visual-understanding") {

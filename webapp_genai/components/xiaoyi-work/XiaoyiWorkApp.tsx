@@ -288,6 +288,11 @@ type AppProps = {
   title?: { en: string; zh: string };
 };
 
+type CanvasView = { scale: number; x: number; y: number };
+const FITTED_VIEW: CanvasView = { scale: 1, x: 0, y: 0 };
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 8;
+
 export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = false, title }: AppProps) {
   const { t, lang } = useLang();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -301,6 +306,8 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
   const sketchRef = useRef<HTMLCanvasElement | null>(null);
   const toolRef = useRef<WorkTool>(initialTool);
   const brushSizeRef = useRef(18);
+  const viewRef = useRef<CanvasView>(FITTED_VIEW);
+  const [view, setView] = useState<CanvasView>(FITTED_VIEW);
 
   const [original, setOriginal] = useState<string>(handbag.original);
   const [layers, setLayers] = useState<WorkLayer[]>(seedLayers);
@@ -719,10 +726,140 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
     };
   }, [original, layers, enabled, active, activeId, selectedIds]);
 
+  useEffect(() => {
+    viewRef.current = FITTED_VIEW;
+    setView(FITTED_VIEW);
+  }, [original]);
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const canvas = el;
+
+    function clampView(next: CanvasView): CanvasView {
+      const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next.scale));
+      if (scale <= 1) return { scale, x: 0, y: 0 };
+      const minX = canvas.offsetWidth * (1 - scale);
+      const minY = canvas.offsetHeight * (1 - scale);
+      return {
+        scale,
+        x: Math.min(0, Math.max(minX, next.x)),
+        y: Math.min(0, Math.max(minY, next.y)),
+      };
+    }
+
+    function applyZoom(clientX: number, clientY: number, nextScale: number) {
+      const current = viewRef.current;
+      const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nextScale));
+      if (scale <= 1) {
+        viewRef.current = { scale, x: 0, y: 0 };
+        setView(viewRef.current);
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const ratio = scale / current.scale;
+      const next = clampView({
+        scale,
+        x: current.x + (clientX - rect.left) * (1 - ratio),
+        y: current.y + (clientY - rect.top) * (1 - ratio),
+      });
+      viewRef.current = next;
+      setView(next);
+    }
+
+    function pan(dx: number, dy: number) {
+      const current = viewRef.current;
+      if (current.scale <= 1) return;
+      const next = clampView({
+        scale: current.scale,
+        x: current.x - dx,
+        y: current.y - dy,
+      });
+      viewRef.current = next;
+      setView(next);
+    }
+
+    let pinchScale = 1;
+    let gesturing = false;
+    const fingers = new Map<number, { x: number; y: number }>();
+
+    function onWheel(event: WheelEvent) {
+      event.preventDefault();
+      // Shift+wheel pans when zoomed; otherwise wheel zooms toward the cursor.
+      if (event.shiftKey && viewRef.current.scale > 1) {
+        pan(event.deltaX || event.deltaY, event.deltaY);
+        return;
+      }
+      if (gesturing) return;
+      const next = viewRef.current.scale * Math.exp(-event.deltaY * 0.01);
+      applyZoom(event.clientX, event.clientY, next);
+    }
+
+    function onGestureStart(event: Event) {
+      event.preventDefault();
+      gesturing = true;
+      pinchScale = viewRef.current.scale;
+    }
+    function onGestureChange(event: Event) {
+      event.preventDefault();
+      const gesture = event as Event & { scale: number; clientX: number; clientY: number };
+      applyZoom(gesture.clientX, gesture.clientY, pinchScale * gesture.scale);
+    }
+    function onGestureEnd() {
+      gesturing = false;
+    }
+    function onTouchStart(event: TouchEvent) {
+      if (event.touches.length < 2) return;
+      event.preventDefault();
+      fingers.clear();
+      for (const touch of Array.from(event.touches)) {
+        fingers.set(touch.identifier, { x: touch.clientX, y: touch.clientY });
+      }
+    }
+    function onTouchMove(event: TouchEvent) {
+      if (event.touches.length < 2) return;
+      event.preventDefault();
+      const first = event.touches[0];
+      const second = event.touches[1];
+      const prevFirst = fingers.get(first.identifier);
+      const prevSecond = fingers.get(second.identifier);
+      if (prevFirst && prevSecond) {
+        const dx = (first.clientX - prevFirst.x + (second.clientX - prevSecond.x)) / 2;
+        const dy = (first.clientY - prevFirst.y + (second.clientY - prevSecond.y)) / 2;
+        pan(-dx, -dy);
+      }
+      fingers.set(first.identifier, { x: first.clientX, y: first.clientY });
+      fingers.set(second.identifier, { x: second.clientX, y: second.clientY });
+    }
+    function onTouchEnd() {
+      fingers.clear();
+    }
+
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    canvas.addEventListener("gesturestart", onGestureStart);
+    canvas.addEventListener("gesturechange", onGestureChange);
+    canvas.addEventListener("gestureend", onGestureEnd);
+    canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+    canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+    canvas.addEventListener("touchend", onTouchEnd);
+    canvas.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      canvas.removeEventListener("wheel", onWheel);
+      canvas.removeEventListener("gesturestart", onGestureStart);
+      canvas.removeEventListener("gesturechange", onGestureChange);
+      canvas.removeEventListener("gestureend", onGestureEnd);
+      canvas.removeEventListener("touchstart", onTouchStart);
+      canvas.removeEventListener("touchmove", onTouchMove);
+      canvas.removeEventListener("touchend", onTouchEnd);
+      canvas.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
+
   function canvasPoint(event: { clientX: number; clientY: number }): Point | null {
     const canvas = canvasRef.current;
     const pack = packRef.current;
     if (!canvas || !pack) return null;
+    // getBoundingClientRect includes the CSS zoom transform, same as phone Photo.tsx.
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min(rect.width / pack.width, rect.height / pack.height);
     const drawnW = pack.width * scale;
@@ -731,6 +868,40 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
       x: Math.floor((event.clientX - rect.left - (rect.width - drawnW) / 2) / scale),
       y: Math.floor((event.clientY - rect.top - (rect.height - drawnH) / 2) / scale),
     };
+  }
+
+  function zoomBy(factor: number) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const current = viewRef.current;
+    const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, current.scale * factor));
+    if (scale <= 1) {
+      viewRef.current = { scale, x: 0, y: 0 };
+      setView(viewRef.current);
+      return;
+    }
+    const ratio = scale / current.scale;
+    const next = {
+      scale,
+      x: current.x + (cx - rect.left) * (1 - ratio),
+      y: current.y + (cy - rect.top) * (1 - ratio),
+    };
+    if (scale > 1) {
+      const minX = canvas.offsetWidth * (1 - scale);
+      const minY = canvas.offsetHeight * (1 - scale);
+      next.x = Math.min(0, Math.max(minX, next.x));
+      next.y = Math.min(0, Math.max(minY, next.y));
+    }
+    viewRef.current = next;
+    setView(next);
+  }
+
+  function resetZoom() {
+    viewRef.current = FITTED_VIEW;
+    setView(FITTED_VIEW);
   }
 
   function ensureSketch(width: number, height: number) {
@@ -1204,21 +1375,6 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
     syncRedraw();
   }
 
-  const toolHint =
-    tool === "wand"
-      ? lang === "zh"
-        ? "在擦掉的位置涂抹，把遮罩还原回来（橡皮的反向操作）。"
-        : "Brush over erased areas to restore the mask (opposite of the eraser)."
-      : tool === "brush"
-        ? lang === "zh"
-          ? "画笔勾勒想法，右侧可「草图生成」。"
-          : "Brush to sketch an idea, then use Draw → image on the right."
-        : tool === "select"
-          ? lang === "zh"
-            ? "拖出蓝色选框选择遮罩；轻点可选中单个区域。"
-            : "Drag a blue box to select masks; tap to select one region."
-          : TOOL_LABELS[tool][lang === "zh" ? "zh" : "en"];
-
   return (
     <div className="xw">
       <header className="xw-top">
@@ -1414,6 +1570,35 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
                 <span className="xw-size-value">{brushSize}</span>
               </div>
             )}
+            <div className="xw-zoom" role="group" aria-label={lang === "zh" ? "缩放" : "Zoom"}>
+              <button
+                type="button"
+                disabled={view.scale <= ZOOM_MIN + 0.01}
+                onClick={() => zoomBy(1 / 1.25)}
+                aria-label={lang === "zh" ? "缩小" : "Zoom out"}
+                title={lang === "zh" ? "缩小" : "Zoom out"}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className="xw-zoom-pct"
+                onClick={resetZoom}
+                aria-label={lang === "zh" ? "重置缩放" : "Reset zoom"}
+                title={lang === "zh" ? "重置缩放" : "Reset zoom"}
+              >
+                {Math.round(view.scale * 100)}%
+              </button>
+              <button
+                type="button"
+                disabled={view.scale >= ZOOM_MAX - 0.01}
+                onClick={() => zoomBy(1.25)}
+                aria-label={lang === "zh" ? "放大" : "Zoom in"}
+                title={lang === "zh" ? "放大" : "Zoom in"}
+              >
+                +
+              </button>
+            </div>
             <div className="xw-hist" role="group" aria-label={lang === "zh" ? "历史" : "History"}>
               <button type="button" disabled={!history.undo} onClick={undo} aria-label={t.undo} title={t.undo}>
                 <UndoIcon />
@@ -1424,9 +1609,13 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
             </div>
           </div>
 
-          <div className="xw-canvas-wrap">
+          <div className={`xw-canvas-wrap${view.scale > 1 ? " is-zoomed" : ""}`}>
             <canvas
               ref={canvasRef}
+              style={{
+                transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+                transformOrigin: "0 0",
+              }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={(event) => void onPointerUp(event)}
@@ -1437,7 +1626,6 @@ export function XiaoyiWorkApp({ onBack, initialTool = "select", sketchEnabled = 
                 syncRedraw();
               }}
             />
-            <p className="xw-hint">{toolHint}</p>
             {active?.kind === "prompt" && active.islands.length > 0 ? (
               <div className="xw-region-legend" aria-label={lang === "zh" ? "区域颜色" : "Region colors"}>
                 <p className="xw-region-legend-title">

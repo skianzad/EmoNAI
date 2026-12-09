@@ -36,7 +36,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose an editor and a photo." }, { status: 400 });
   }
   if (Buffer.byteLength(image, "base64") > MAX_IMAGE_BYTES) {
-    return NextResponse.json({ error: "Photo must be 500 KB or smaller." }, { status: 413 });
+    return NextResponse.json(
+      { error: `Photo must be ${Math.round(MAX_IMAGE_BYTES / 1024)} KB or smaller for the proxy.` },
+      { status: 413 }
+    );
   }
 
   try {
